@@ -1,0 +1,10 @@
+name: inat_species_mapper
+title:
+username: richardcomont
+account: richardcomont
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 14696059
+bundleId: 11978134
+url: https://richardcomont.shinyapps.io/inat_species_mapper/
+version: 1
