@@ -40,14 +40,13 @@ locations <- list(
   allotment         = c(52.082046508789,   -2.36917114257812),
   office            = c(52.11807896525112, -2.3283528790293944),
   hive              = c(52.19377664698396, -2.2260807762557118),
-  Preston_Montford  = c(52.72364088015373, -2.8408289723340334),
-  Bishops_Wood      = c(52.31425952931937, -2.242390768074553),
-  brum              = c(52.47746734789676, -1.9131773346337873),
-  st_wulstans       = c(52.06981801809689, -2.3183406585344972)
+  Weigh_Inn         = c(58.612034620909725, -3.5496414333227557),
+  Spittall          = c(58.47021173182545, -3.480264326099544),
+  Aviemore          = c(57.18217827862316, -3.83118429338638)
 )
 
-radius     <- 2  # Radius in km
-start_date <- as.Date("2019-01-01")
+radius     <- 20  # Radius in km
+start_date <- as.Date("2020-01-01")
 end_date   <- Sys.Date() - 1
 
 ###########################################################################################
@@ -82,9 +81,14 @@ for (loc_name in names(locations)) {
     next
   }
   
+  cat("  Downloaded", nrow(inat_raw), "records for", loc_name, "\n")
+  
   # Clean, filter, tag with location name
   inat_clean <- inat_raw %>%
-    filter(grepl("^[A-Z][a-z]+ [a-z]+( [a-z]+)?$", scientific_name)) %>%  # binomials only
+    filter(grepl("^[A-Z][a-z]+ [a-z]+( [a-z]+)?$", scientific_name)) %>%  # binomials/trinomials only
+    mutate(
+      scientific_name = sub("^([A-Z][a-z]+ [a-z]+) [a-z]+$", "\\1", scientific_name)  # trinomial -> binomial
+    ) %>%
     filter(!scientific_name %in% checklist$ScientificName) %>%              # remove already-seen
     mutate(
       observed_on = as.Date(observed_on),
@@ -115,10 +119,13 @@ sort(unique(filtered_data_all$scientific_name))
 ###########################################################################################
 ### Save
 
-# Direct use
-write.csv(filtered_data_all, file = "filtered_data.csv", row.names = FALSE)
+write.csv(filtered_data_all,
+          file = "C:/Users/richa/Dropbox/Projects/Stats/RShiny/inat_species_mapper_app/filtered_data.csv",
+          row.names = FALSE)
 
-# Save to combine with existing file
-write.csv(filtered_data_all, file = "filtered_data2.csv", row.names = FALSE)
+filtered_data <- filtered_data_all  # alias for downstream use
 
 ###########################################################################################
+
+# Deploy:
+# rsconnect::deployApp("C:/Users/richa/Dropbox/Projects/Stats/RShiny/inat_species_mapper_app")
